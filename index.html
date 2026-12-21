@@ -20,6 +20,7 @@
     --accent:#e3b959;
     --accent-2:#f2d98c;
     --accent-dim:rgba(227,185,89,.16);
+    --summary-tint:rgba(227,185,89,.10);
     --on-accent:#241a04;
     --radius:18px;
     --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
@@ -31,6 +32,7 @@
     --accent:#dde2ea;
     --accent-2:#ffffff;
     --accent-dim:rgba(221,226,234,.15);
+    --summary-tint:rgba(221,226,234,.10);
     --on-accent:#14202a;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -42,7 +44,7 @@
       linear-gradient(165deg,#07404f 0%,#042a36 48%,#02181f 100%);
     background-attachment:fixed;
     min-height:100dvh;
-    padding-bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   button,input{font:inherit;color:inherit}
   button{cursor:pointer}
@@ -92,7 +94,6 @@
     .switch button{min-height:52px;font-size:16px}
     .layout{grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);align-items:start;gap:22px}
     .summary-col{position:sticky;top:24px}
-    .total-bar{display:none}
     .card{padding:22px}
     .field{min-height:54px}
     .chip{min-height:46px}
@@ -159,7 +160,7 @@
   /* ---------- Summary ---------- */
   .summary-card{
     background:
-      linear-gradient(180deg,rgba(227,185,89,.10),rgba(227,185,89,0) 42%),
+      linear-gradient(180deg,var(--summary-tint),rgba(227,185,89,0) 42%),
       linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),var(--card);
     border:1px solid var(--line);border-radius:var(--radius);padding:16px;
     box-shadow:0 18px 40px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06);
@@ -201,30 +202,37 @@
   .copy-btn:disabled{opacity:.32;cursor:default;box-shadow:none}
   .copy-btn:not(:disabled):active{opacity:.88}
 
-  /* ---------- Sticky total bar (phone) ---------- */
-  .total-bar{
-    position:fixed;left:10px;right:10px;z-index:10;
-    /* Lifted clear of the bottom corner so a host badge there cannot
-       overlap or crowd the Copy Bill button. */
-    bottom:calc(50px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    background:rgba(3,32,40,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    border:1px solid var(--line);border-radius:20px;
-    box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
-    padding:10px 14px;
+  /* ---------- Compact one-screen fit (phone) ---------- */
+  @media(max-width:919px){
+    .wrap{padding:10px 12px 12px}
+    .header{margin:0 0 9px}
+    .header h1{font-size:clamp(24px,6.8vw,32px);margin:5px 0 2px}
+    .header p{font-size:10.5px}
+    .switch{margin-bottom:10px}
+    .switch button{min-height:42px}
+    .layout{gap:10px}
+    .card{padding:13px}
+    .summary-card{padding:14px}
+    .fg .label{margin-bottom:5px}
+    .fg .label b{font-size:14.5px}
+    .fg .label span{font-size:12px}
+    .field{min-height:46px}
+    .field input{font-size:18px}
+    .chip-row{margin-top:9px}
+    .chip-row.quick{margin-top:7px}
+    .chip{min-height:38px}
+    .chip-row.quick .chip{min-height:34px}
+    .divider{margin:10px 0}
+    .summary-head h2{font-size:21px}
+    .reset-btn{min-height:34px}
+    .bill .line{padding:5px 0;font-size:14.5px}
+    .bill .line.sub{padding-top:8px}
+    .empty-note{font-size:14px;margin:6px 0 0}
+    .grand{padding-top:10px}
+    .grand .g-label{font-size:11.5px;letter-spacing:.14em;padding-bottom:6px}
+    .grand .g-value{font-size:clamp(30px,8.8vw,44px)}
+    .copy-btn{min-height:48px;margin-top:11px}
   }
-  .total-bar .inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
-  .total-bar .t-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.18em}
-  .total-bar .t-value{
-    font-family:var(--total-num);font-size:30px;font-weight:800;color:var(--accent-2);
-    letter-spacing:-.01em;
-    font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap;
-  }
-  .total-bar .t-copy{
-    min-height:48px;padding:0 20px;border:0;border-radius:999px;flex:0 0 auto;
-    background:linear-gradient(180deg,var(--accent-2),var(--accent));
-    color:var(--on-accent);font-size:15px;font-weight:700;letter-spacing:.04em;
-  }
-  .total-bar .t-copy:disabled{opacity:.32}
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
@@ -330,16 +338,6 @@
   </div>
 </main>
 
-<div class="total-bar" aria-hidden="false">
-  <div class="inner">
-    <div>
-      <div class="t-label" id="bar-label">TOTAL PAYABLE</div>
-      <div class="t-value" id="bar-value">₹0</div>
-    </div>
-    <button type="button" class="t-copy" id="bar-copy" disabled>Copy Bill</button>
-  </div>
-</div>
-
 <script>
 (function(){
   "use strict";
@@ -440,11 +438,8 @@
     $("bill").innerHTML = html;
     $("empty-note").style.display = c.ready ? "none" : "block";
 
-    var value = inr(c.rounded, 0);
-    $("grand-value").textContent = value;
-    $("bar-value").textContent = value;
+    $("grand-value").textContent = inr(c.rounded, 0);
     $("copy").disabled = !c.ready;
-    $("bar-copy").disabled = !c.ready;
   }
 
   function syncInputs(){
@@ -513,6 +508,7 @@
 
   $("reset").addEventListener("click", function(){
     state[metal] = blankState(metal);
+    $("copy").textContent = "Copy Bill";
     syncInputs(); render();
     inputs.rate.focus();
   });
@@ -541,23 +537,24 @@
   function copyBill(btn){
     var text = billText();
     function done(){
-      var old = btn.textContent;
       btn.textContent = "Copied ✓";
-      setTimeout(function(){ btn.textContent = old; }, 1600);
+      setTimeout(function(){ btn.textContent = "Copy Bill"; }, 1600);
     }
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
     } else fallback();
     function fallback(){
       var ta = document.createElement("textarea");
-      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      ta.value = text; ta.readOnly = true;
+      ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+      ta.style.fontSize = "16px"; /* stop iOS auto-zoom / scroll jump */
       document.body.appendChild(ta); ta.select();
+      ta.setSelectionRange(0, text.length);
       try { document.execCommand("copy"); done(); } catch(e){}
       document.body.removeChild(ta);
     }
   }
   $("copy").addEventListener("click", function(){ copyBill($("copy")); });
-  $("bar-copy").addEventListener("click", function(){ copyBill($("bar-copy")); });
 
   buildWeightChips();
   syncInputs();
