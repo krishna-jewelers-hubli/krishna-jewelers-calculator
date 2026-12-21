@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Gold &amp; Silver Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#032028;
+    --card:#06303e;
+    --line:rgba(216,178,90,.26);
+    --line-soft:rgba(255,255,255,.09);
+    --text:#f7f0dc;
+    --muted:#aec4c0;
+    --faint:#7f9a96;
+    --accent:#e3b959;
+    --accent-2:#f2d98c;
+    --accent-dim:rgba(227,185,89,.16);
+    --on-accent:#241a04;
+    --radius:18px;
+    --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+    --sans:"Jost",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --total-num:"Manrope","Jost",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  body.silver{
+    --line:rgba(215,220,228,.30);
+    --accent:#dde2ea;
+    --accent-2:#ffffff;
+    --accent-dim:rgba(221,226,234,.15);
+    --on-accent:#14202a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg)}
+  body{
+    margin:0;color:var(--text);font-family:var(--sans);
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(227,185,89,.14), rgba(227,185,89,0) 55%),
+      linear-gradient(165deg,#07404f 0%,#042a36 48%,#02181f 100%);
+    background-attachment:fixed;
+    min-height:100dvh;
+    padding-bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1080px;margin:0 auto;padding:14px 12px 8px}
+
+  /* ---------- Header ---------- */
+  .header{text-align:center;margin:2px 0 12px}
+  .ornament{display:flex;align-items:center;justify-content:center;gap:10px}
+  .orn-line{width:52px;height:1px;background:linear-gradient(90deg,transparent,var(--accent))}
+  .orn-line:last-child{background:linear-gradient(90deg,var(--accent),transparent)}
+  .orn-diamond{width:7px;height:7px;background:var(--accent);transform:rotate(45deg);flex:0 0 auto}
+  .header h1{
+    font-family:var(--serif);font-weight:600;letter-spacing:.03em;
+    font-size:clamp(27px,7.4vw,40px);line-height:1.1;margin:7px 0 3px;color:var(--text);
+  }
+  .header h1 .amp{color:var(--accent);font-style:italic}
+  .header p{
+    margin:0;font-size:11.5px;font-weight:500;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--muted);
+  }
+
+  /* ---------- Metal switch ---------- */
+  .switch{
+    display:grid;grid-template-columns:1fr 1fr;gap:4px;
+    background:rgba(0,0,0,.32);border:1px solid var(--line);
+    border-radius:999px;padding:4px;max-width:520px;margin:0 auto 12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .switch button{
+    min-height:44px;border:0;border-radius:999px;background:transparent;
+    font-size:15px;font-weight:600;letter-spacing:.22em;text-indent:.22em;color:var(--muted);
+    transition:background .18s,color .18s;
+  }
+  .switch button[aria-pressed="true"]{
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));
+    color:var(--on-accent);box-shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+  .switch button:focus-visible,.chip:focus-visible,
+  .copy-btn:focus-visible,.reset-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .layout{display:grid;gap:12px}
+  @media(min-width:920px){
+    .wrap{padding:34px 24px 44px}
+    body{padding-bottom:0}
+    .header{margin-bottom:18px}
+    .switch{margin-bottom:20px}
+    .switch button{min-height:52px;font-size:16px}
+    .layout{grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);align-items:start;gap:22px}
+    .summary-col{position:sticky;top:24px}
+    .total-bar{display:none}
+    .card{padding:22px}
+    .field{min-height:54px}
+    .chip{min-height:46px}
+    .chip-row.quick .chip{min-height:42px}
+  }
+
+  .card{
+    background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);padding:15px;
+    box-shadow:0 18px 40px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .divider{
+    height:1px;margin:13px 0;border:0;
+    background:linear-gradient(90deg,transparent,var(--line),transparent);
+  }
+
+  /* ---------- Compact field grid ---------- */
+  .grid{display:grid;gap:10px}
+  .grid.rate-weight{grid-template-columns:1.15fr .85fr}
+  .grid.making-gst{grid-template-columns:1fr 1fr}
+  .fg{min-width:0}
+  .fg .label{display:block;margin-bottom:6px}
+  .fg .label b{display:block;font-size:15px;font-weight:600;letter-spacing:.02em;line-height:1.25;white-space:nowrap}
+  .fg .label span{
+    display:block;font-size:12.5px;color:var(--muted);margin-top:1px;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .field{
+    display:flex;align-items:center;gap:5px;
+    background:rgba(0,0,0,.30);border:1px solid var(--line-soft);border-radius:12px;
+    padding:0 11px;min-height:50px;transition:border-color .15s,box-shadow .15s;
+  }
+  .field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+  .field .unit{color:var(--accent);font-size:15px;font-weight:600;white-space:nowrap}
+  .field input{
+    width:100%;min-width:0;border:0;background:transparent;outline:0;text-align:right;
+    font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;padding:8px 0;
+    -moz-appearance:textfield;appearance:textfield;
+  }
+  .field input::-webkit-outer-spin-button,.field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .field input::placeholder{color:var(--faint);font-weight:500}
+
+  /* ---------- Chips ---------- */
+  .chip-row{display:flex;align-items:center;gap:8px;margin-top:11px}
+  .chip-row.quick{margin-top:8px}
+  .chip-label{font-size:13.5px;font-weight:600;letter-spacing:.04em;color:var(--muted);width:46px;flex:0 0 auto}
+  .chips{display:flex;gap:6px;flex:1;min-width:0}
+  .chip{
+    flex:1;min-width:0;min-height:42px;padding:0 4px;border-radius:999px;
+    border:1px solid var(--line-soft);background:rgba(0,0,0,.24);
+    font-size:15px;font-weight:600;color:var(--muted);
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .chip-row.quick .chip{min-height:38px;font-size:14px}
+  .chip[aria-pressed="true"]{
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));
+    border-color:transparent;color:var(--on-accent);
+    box-shadow:0 4px 12px rgba(0,0,0,.32);
+  }
+  @media(max-width:360px){
+    .fg .label b{font-size:13.5px}
+  }
+
+  /* ---------- Summary ---------- */
+  .summary-card{
+    background:
+      linear-gradient(180deg,rgba(227,185,89,.10),rgba(227,185,89,0) 42%),
+      linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);padding:16px;
+    box-shadow:0 18px 40px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .summary-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .summary-head h2{font-family:var(--serif);font-size:23px;font-weight:600;letter-spacing:.03em;margin:0}
+  .reset-btn{
+    min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--accent);font-size:14px;font-weight:600;letter-spacing:.04em;
+  }
+  .reset-btn:active{background:var(--accent-dim)}
+  .bill{margin:0}
+  .bill .line{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    padding:7px 0;font-size:15px;
+  }
+  .bill .line dt{color:var(--muted);line-height:1.4}
+  .bill .line dt small{display:block;font-size:12.5px;color:var(--faint)}
+  .bill .line dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bill .line.sub{border-top:1px solid var(--line);margin-top:2px;padding-top:11px}
+  .bill .line.sub dt,.bill .line.sub dd{color:var(--text);font-weight:700}
+  .empty-note{color:var(--faint);font-size:14.5px;line-height:1.5;margin:8px 0 2px}
+  .grand{
+    border-top:1px solid var(--line);margin-top:6px;padding-top:13px;
+    display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+  }
+  .grand .g-label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.18em;padding-bottom:8px}
+  .grand .g-value{
+    font-family:var(--total-num);font-size:clamp(36px,9.5vw,50px);font-weight:800;line-height:1.05;
+    letter-spacing:-.01em;
+    color:var(--accent-2);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;
+  }
+  .copy-btn{
+    width:100%;min-height:52px;margin-top:14px;border:0;border-radius:999px;
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));
+    color:var(--on-accent);font-size:16px;font-weight:700;letter-spacing:.06em;
+    box-shadow:0 8px 20px rgba(0,0,0,.35);transition:opacity .15s;
+  }
+  .copy-btn:disabled{opacity:.32;cursor:default;box-shadow:none}
+  .copy-btn:not(:disabled):active{opacity:.88}
+
+  /* ---------- Sticky total bar (phone) ---------- */
+  .total-bar{
+    position:fixed;left:10px;right:10px;z-index:10;
+    /* Lifted clear of the bottom corner so a host badge there cannot
+       overlap or crowd the Copy Bill button. */
+    bottom:calc(50px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(3,32,40,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:20px;
+    box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+    padding:10px 14px;
+  }
+  .total-bar .inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .total-bar .t-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.18em}
+  .total-bar .t-value{
+    font-family:var(--total-num);font-size:30px;font-weight:800;color:var(--accent-2);
+    letter-spacing:-.01em;
+    font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap;
+  }
+  .total-bar .t-copy{
+    min-height:48px;padding:0 20px;border:0;border-radius:999px;flex:0 0 auto;
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));
+    color:var(--on-accent);font-size:15px;font-weight:700;letter-spacing:.04em;
+  }
+  .total-bar .t-copy:disabled{opacity:.32}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="header">
+    <div class="ornament" aria-hidden="true">
+      <span class="orn-line"></span><span class="orn-diamond"></span><span class="orn-line"></span>
+    </div>
+    <h1>Gold <span class="amp">&amp;</span> Silver Calculator</h1>
+    <p>Rate &middot; Weight &middot; Making &middot; GST</p>
+  </header>
+
+  <div class="switch" role="group" aria-label="Metal">
+    <button type="button" id="tab-gold" aria-pressed="true">GOLD</button>
+    <button type="button" id="tab-silver" aria-pressed="false">SILVER</button>
+  </div>
+
+  <div class="layout">
+    <div class="form-col">
+
+      <section class="card" aria-label="Calculator options">
+        <div class="grid rate-weight">
+          <div class="fg">
+            <label class="label" for="rate">
+              <b id="rate-label">Gold Rate (24K)</b>
+              <span id="rate-hint">Per 1 gram</span>
+            </label>
+            <div class="field">
+              <span class="unit">₹</span>
+              <input id="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="0" autocomplete="off">
+            </div>
+          </div>
+          <div class="fg">
+            <label class="label" for="weight">
+              <b>Weight</b>
+              <span id="weight-hint">In grams</span>
+            </label>
+            <div class="field">
+              <input id="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="0" autocomplete="off">
+              <span class="unit">g</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chip-row">
+          <span class="chip-label" id="purity-title">Purity</span>
+          <div class="chips" id="purity-chips" aria-label="Purity"></div>
+        </div>
+        <div class="chip-row quick">
+          <span class="chip-label">Quick</span>
+          <div class="chips" id="weight-chips" aria-label="Quick weight"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="grid making-gst">
+          <div class="fg">
+            <label class="label" for="making">
+              <b>Making Charges</b>
+              <span>% of metal value</span>
+            </label>
+            <div class="field">
+              <input id="making" type="number" inputmode="decimal" min="0" step="any" placeholder="0" autocomplete="off" aria-label="Making charges percent">
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <div class="fg">
+            <label class="label" for="gst">
+              <b>GST</b>
+              <span>Enter manually</span>
+            </label>
+            <div class="field">
+              <input id="gst" type="number" inputmode="decimal" min="0" step="any" placeholder="0" autocomplete="off">
+              <span class="unit">%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="summary-col">
+      <section class="summary-card" aria-label="Price breakup">
+        <div class="summary-head">
+          <h2>Price Breakup</h2>
+          <button type="button" class="reset-btn" id="reset">Reset</button>
+        </div>
+        <dl class="bill" id="bill"></dl>
+        <p class="empty-note" id="empty-note">Enter the rate and weight to see the full breakup.</p>
+        <div class="grand">
+          <span class="g-label" id="grand-label">TOTAL PAYABLE</span>
+          <span class="g-value" id="grand-value">₹0</span>
+        </div>
+        <button type="button" class="copy-btn" id="copy" disabled>Copy Bill</button>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div class="total-bar" aria-hidden="false">
+  <div class="inner">
+    <div>
+      <div class="t-label" id="bar-label">TOTAL PAYABLE</div>
+      <div class="t-value" id="bar-value">₹0</div>
+    </div>
+    <button type="button" class="t-copy" id="bar-copy" disabled>Copy Bill</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PURITIES = {
+    gold:   [ {label:"24K", factor:24/24}, {label:"22K", factor:22/24}, {label:"20K", factor:20/24},
+              {label:"18K", factor:18/24}, {label:"14K", factor:14/24} ],
+    silver: [ {label:"999", factor:999/1000}, {label:"925", factor:925/1000},
+              {label:"900", factor:900/1000}, {label:"800", factor:800/1000} ]
+  };
+  var WEIGHTS = [1, 2, 5, 10, 20, 50];
+
+  function blankState(metal){
+    return {
+      rate:"", weight:"", purity: metal === "gold" ? 1 : 0, /* gold default 22K, silver default 999 */
+      making:"", gst:"0"
+    };
+  }
+  var state = { gold: blankState("gold"), silver: blankState("silver") };
+  var metal = "gold";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var inputs = {
+    rate:$("rate"), weight:$("weight"), making:$("making"),
+    gst:$("gst")
+  };
+
+  function num(v){ var n = parseFloat(v); return (isFinite(n) && n > 0) ? n : 0; }
+  function inr(n, decimals){
+    return "₹" + n.toLocaleString("en-IN", {
+      minimumFractionDigits: decimals, maximumFractionDigits: decimals
+    });
+  }
+  function trimNum(n){
+    return n.toLocaleString("en-IN", { maximumFractionDigits: 3 });
+  }
+
+  function calculate(){
+    var s = state[metal];
+    var purity = PURITIES[metal][s.purity];
+    var rate = num(s.rate), weight = num(s.weight);
+    /* Gold rate is per 1 g (24K). Silver rate is per 10 g (pure). */
+    var basePerGram = metal === "gold" ? rate : rate / 10;
+    var perGram = basePerGram * purity.factor;
+    var metalValue = perGram * weight;
+
+    var making = metalValue * num(s.making) / 100;
+    var subtotal = metalValue + making;
+    var gstPct = num(s.gst);
+    var gst = subtotal * gstPct / 100;
+    var net = subtotal + gst;
+    var rounded = Math.round(net);
+
+    return {
+      s:s, purity:purity, rate:rate, weight:weight, perGram:perGram,
+      metalValue:metalValue, making:making,
+      subtotal:subtotal, gstPct:gstPct, gst:gst,
+      net:net, rounded:rounded, roundOff:rounded - net,
+      ready: rate > 0 && weight > 0
+    };
+  }
+
+  function line(label, sub, value, cls){
+    return '<div class="line' + (cls ? " " + cls : "") + '"><dt>' + label +
+      (sub ? "<small>" + sub + "</small>" : "") + "</dt><dd>" + value + "</dd></div>";
+  }
+
+  function render(){
+    var c = calculate(), s = c.s;
+    var metalName = metal === "gold" ? "Gold" : "Silver";
+
+    /* Hints */
+    if (metal === "gold"){
+      $("rate-label").textContent = "Gold Rate (24K)";
+      $("rate-hint").textContent = c.rate > 0
+        ? c.purity.label + " rate: " + inr(c.perGram, 2) + " per gram"
+        : "Per 1 gram";
+    } else {
+      $("rate-label").textContent = "Silver Rate";
+      $("rate-hint").textContent = c.rate > 0
+        ? c.purity.label + " rate: " + inr(c.perGram, 2) + " per gram"
+        : "Per 10 grams";
+    }
+    /* Breakup */
+    var html = "";
+    if (c.ready){
+      html += line(metalName + " Value",
+        trimNum(c.weight) + " g × " + inr(c.perGram, 2) + " (" + c.purity.label + ")",
+        inr(c.metalValue, 2));
+      if (c.making > 0)
+        html += line("Making Charges", trimNum(num(s.making)) + "% of metal value", inr(c.making, 2));
+      html += line("Subtotal", "", inr(c.subtotal, 2), "sub");
+      if (c.gst > 0 || c.gstPct > 0)
+        html += line("GST", trimNum(c.gstPct) + "%", inr(c.gst, 2));
+      if (Math.abs(c.roundOff) >= 0.005)
+        html += line("Round Off", "", (c.roundOff < 0 ? "− " : "+ ") + inr(Math.abs(c.roundOff), 2));
+    }
+    $("bill").innerHTML = html;
+    $("empty-note").style.display = c.ready ? "none" : "block";
+
+    var value = inr(c.rounded, 0);
+    $("grand-value").textContent = value;
+    $("bar-value").textContent = value;
+    $("copy").disabled = !c.ready;
+    $("bar-copy").disabled = !c.ready;
+  }
+
+  function syncInputs(){
+    var s = state[metal];
+    for (var k in inputs) inputs[k].value = s[k];
+    buildPurityChips();
+    markWeightChips();
+  }
+
+  function buildPurityChips(){
+    var box = $("purity-chips");
+    box.innerHTML = "";
+    PURITIES[metal].forEach(function(p, i){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = p.label;
+      b.setAttribute("aria-pressed", String(state[metal].purity === i));
+      b.addEventListener("click", function(){
+        state[metal].purity = i;
+        buildPurityChips(); render();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function buildWeightChips(){
+    var box = $("weight-chips");
+    WEIGHTS.forEach(function(w){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = w + " g";
+      b.dataset.weight = w;
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){
+        state[metal].weight = String(w);
+        inputs.weight.value = String(w);
+        markWeightChips(); render();
+      });
+      box.appendChild(b);
+    });
+  }
+  function markWeightChips(){
+    var chips = $("weight-chips").querySelectorAll(".chip");
+    for (var i = 0; i < chips.length; i++)
+      chips[i].setAttribute("aria-pressed",
+        String(parseFloat(state[metal].weight) === parseFloat(chips[i].dataset.weight)));
+  }
+
+  function setMetal(next){
+    metal = next;
+    document.body.classList.toggle("silver", metal === "silver");
+    $("tab-gold").setAttribute("aria-pressed", String(metal === "gold"));
+    $("tab-silver").setAttribute("aria-pressed", String(metal === "silver"));
+    syncInputs(); render();
+  }
+  $("tab-gold").addEventListener("click", function(){ setMetal("gold"); });
+  $("tab-silver").addEventListener("click", function(){ setMetal("silver"); });
+
+  for (var k in inputs){
+    (function(key){
+      inputs[key].addEventListener("input", function(){
+        state[metal][key] = inputs[key].value;
+        if (key === "weight") markWeightChips();
+        render();
+      });
+    })(k);
+  }
+
+  $("reset").addEventListener("click", function(){
+    state[metal] = blankState(metal);
+    syncInputs(); render();
+    inputs.rate.focus();
+  });
+
+  function billText(){
+    var c = calculate(), s = c.s;
+    var metalName = metal === "gold" ? "Gold" : "Silver";
+    var rows = [];
+    rows.push(metalName + " Calculator");
+    rows.push("--------------------");
+    rows.push(metalName + " Rate: " + inr(c.rate, 2) +
+      (metal === "gold" ? " per gram (24K)" : " per 10 grams"));
+    rows.push("Purity: " + c.purity.label + "  (" + inr(c.perGram, 2) + " per gram)");
+    rows.push("Weight: " + trimNum(c.weight) + " g");
+    rows.push(metalName + " Value: " + inr(c.metalValue, 2));
+    if (c.making > 0) rows.push("Making Charges (" + trimNum(num(s.making)) + "%): " + inr(c.making, 2));
+    rows.push("Subtotal: " + inr(c.subtotal, 2));
+    if (c.gstPct > 0) rows.push("GST (" + trimNum(c.gstPct) + "%): " + inr(c.gst, 2));
+    if (Math.abs(c.roundOff) >= 0.005)
+      rows.push("Round Off: " + (c.roundOff < 0 ? "- " : "+ ") + inr(Math.abs(c.roundOff), 2));
+    rows.push("--------------------");
+    rows.push("Total Payable: " + inr(c.rounded, 0));
+    return rows.join("\n");
+  }
+
+  function copyBill(btn){
+    var text = billText();
+    function done(){
+      var old = btn.textContent;
+      btn.textContent = "Copied ✓";
+      setTimeout(function(){ btn.textContent = old; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){}
+      document.body.removeChild(ta);
+    }
+  }
+  $("copy").addEventListener("click", function(){ copyBill($("copy")); });
+  $("bar-copy").addEventListener("click", function(){ copyBill($("bar-copy")); });
+
+  buildWeightChips();
+  syncInputs();
+  render();
+})();
+</script>
+</body>
+</html>
