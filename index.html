@@ -345,8 +345,8 @@
   var PURITIES = {
     gold:   [ {label:"24K", factor:24/24}, {label:"22K", factor:22/24}, {label:"20K", factor:20/24},
               {label:"18K", factor:18/24}, {label:"14K", factor:14/24} ],
-    silver: [ {label:"999", factor:999/1000}, {label:"925", factor:925/1000},
-              {label:"900", factor:900/1000}, {label:"800", factor:800/1000} ]
+    silver: [ {label:"999", factor:999/999}, {label:"925", factor:925/999},
+              {label:"900", factor:900/999}, {label:"800", factor:800/999} ]
   };
   var WEIGHTS = [1, 2, 5, 10, 20, 50];
 
@@ -379,8 +379,8 @@
     var s = state[metal];
     var purity = PURITIES[metal][s.purity];
     var rate = num(s.rate), weight = num(s.weight);
-    /* Gold rate is per 1 g (24K). Silver rate is per 10 g (pure). */
-    var basePerGram = metal === "gold" ? rate : rate / 10;
+    /* Gold rate is per 1 g (24K). Silver rate is per 1 g (999). */
+    var basePerGram = rate;
     var perGram = basePerGram * purity.factor;
     var metalValue = perGram * weight;
 
@@ -419,7 +419,7 @@
       $("rate-label").textContent = "Silver Rate";
       $("rate-hint").textContent = c.rate > 0
         ? c.purity.label + " rate: " + inr(c.perGram, 2) + " per gram"
-        : "Per 10 grams";
+        : "Per 1 gram";
     }
     /* Breakup */
     var html = "";
@@ -520,7 +520,7 @@
     rows.push(metalName + " Calculator");
     rows.push("--------------------");
     rows.push(metalName + " Rate: " + inr(c.rate, 2) +
-      (metal === "gold" ? " per gram (24K)" : " per 10 grams"));
+      (metal === "gold" ? " per gram (24K)" : " per gram"));
     rows.push("Purity: " + c.purity.label + "  (" + inr(c.perGram, 2) + " per gram)");
     rows.push("Weight: " + trimNum(c.weight) + " g");
     rows.push(metalName + " Value: " + inr(c.metalValue, 2));
